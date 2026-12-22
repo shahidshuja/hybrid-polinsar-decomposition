@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+# data and results stay out of the repo
+*.bin
+*.hdr
+*.dim
+*.data/
+*.npy
+*.tif
+out*/
+*.img
+*.dat
+!examples/**/*.bin
+!examples/**/*.hdr
