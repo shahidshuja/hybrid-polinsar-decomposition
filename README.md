@@ -78,6 +78,11 @@ The threshold was fitted on satellite pairs and may be too strict for the airbor
 See examples/README.txt for where the data come from. The licence of the code does not
 cover them.
 
+## Validation
+
+The folder [validation](validation) has the script that compares the urban area of each model
+with a high-resolution basemap of Dehradun, with its settings and results.
+
 ## Notes
 
 - The threshold 0.922 exp(-B / 64.7) was fitted on three scenes of one area (baselines

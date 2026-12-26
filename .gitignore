@@ -12,3 +12,5 @@ out*/
 *.dat
 !examples/**/*.bin
 !examples/**/*.hdr
+*.mbtiles
+results/
