@@ -47,10 +47,12 @@ to match the ground position of a known building.
 ## Run
 
     pip install -r requirements.txt
-    python segmentation_validation.py --mbtiles basemap.mbtiles --gtiff maps --sensors TSX:_corrected RS2: ALOS:
+    python segmentation_validation.py --mbtiles basemap.mbtiles --gtiff maps --sensors TSX:_corrected RS2: ALOS: --lat 30.33 --pixel 2.06
 
 The text after the colon is added to the file name, here TSX_Hybrid_corrected.tif. Use
---seg 100 --k 3 for the second setting in the results.
+--seg 100 --k 3 for the second setting in the results. --lat and --pixel are the values used
+for the results below. Leave them out for another area or zoom, and they are worked out from
+the basemap.
 
 ## Results
 
@@ -65,6 +67,9 @@ IoU with the basemap, and the area error in brackets:
 All scores are in [results.md](results.md).
 
 - The segmented basemap is taken as the reference.
+- The segmentation is sensitive to the grid position. Moving the cell edges by a few
+  centimetres changed the IoU by up to about 1 point with 50 m segments and 3 points with
+  100 m segments. The ranking of the models did not change.
 - The rule for the models looks for low volume power, which is what the hybrid is made to
   give over buildings. Other rules can rank the models differently.
 - The area is small, and all three scenes are from one city.

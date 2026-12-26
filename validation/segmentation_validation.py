@@ -59,9 +59,11 @@ def read_basemap(path, zoom):
 class Grid:
     """10 m latitude/longitude grid over the basemap."""
 
-    def __init__(self, bounds):
+    def __init__(self, bounds, lat0=None):
         self.west, self.south, self.east, self.north = bounds
-        self.lat0 = np.radians((self.south + self.north) / 2)
+        if lat0 is None:
+            lat0 = (self.south + self.north) / 2
+        self.lat0 = np.radians(lat0)
         m = 111200.0    # metres in one degree
         self.dlat = CELL / m
         self.dlon = CELL / (m * np.cos(self.lat0))
@@ -108,7 +110,7 @@ def group_means(features, labels, k):
     return np.array([features[labels == i].mean(axis=0) for i in range(k)])
 
 
-def basemap_urban(img, lat, lon, grid, seg, zoom):
+def basemap_urban(img, lat, lon, grid, seg, pixel):
     """Urban cells of the basemap: the group of segments with the most texture."""
     rgb = img.astype(float)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
@@ -117,7 +119,6 @@ def basemap_urban(img, lat, lon, grid, seg, zoom):
     var = uniform_filter(bright**2, 5) - uniform_filter(bright, 5)**2
     texture = np.sqrt(np.maximum(var, 0))
 
-    pixel = 156543.03 * np.cos(grid.lat0) / 2**zoom    # metres
     n = int(bright.size * pixel**2 / seg**2)
     labels = slic(rgb / 255, n_segments=n, compactness=10, start_label=0, channel_axis=-1)
     f = segment_means(labels, (green, texture, bright))
@@ -226,12 +227,17 @@ def main():
     parser.add_argument('--zoom', type=int, default=16)
     parser.add_argument('--seg', type=float, default=50, help='segment size in metres')
     parser.add_argument('--k', type=int, default=2, help='number of groups for the models')
+    parser.add_argument('--lat', type=float,
+                        help='latitude for the size of a degree (default: middle of the basemap)')
+    parser.add_argument('--pixel', type=float,
+                        help='basemap pixel in metres (default: from the zoom and latitude)')
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
     img, lat, lon, bounds = read_basemap(args.mbtiles, args.zoom)
-    grid = Grid(bounds)
-    ref = basemap_urban(img, lat, lon, grid, args.seg, args.zoom)
+    grid = Grid(bounds, args.lat)
+    pixel = args.pixel or 156543.03 * np.cos(grid.lat0) / 2**args.zoom
+    ref = basemap_urban(img, lat, lon, grid, args.seg, pixel)
     lines = ['# Urban area against the basemap (%g m segments, k = %d)' % (args.seg, args.k), '',
              'Urban in the basemap: %.1f%% (%.2f km2)' % (100 * ref.mean(), ref.sum() * CELL**2 / 1e6), '']
 
