@@ -64,7 +64,7 @@ IoU with the basemap, and the area error in brackets:
 
 All scores are in [results.md](results.md).
 
-- The basemap map was checked by eye at 60 random points: 83% agreement, kappa 0.64.
+- The segmented basemap is taken as the reference.
 - The rule for the models looks for low volume power, which is what the hybrid is made to
   give over buildings. Other rules can rank the models differently.
 - The area is small, and all three scenes are from one city.
